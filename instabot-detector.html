@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>InstaBot Detector</title>
+<style>
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#172033;--muted:#64748b;--line:#e5eaf2;--bg:#f5f8fc;--white:#fff;--red:#dc2626;--amber:#b7791f;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#60a5fa,#2563eb);display:grid;place-items:center;color:white;font-size:23px;font-weight:800}.brand h1{font-size:21px;margin:0;letter-spacing:-.4px}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.pill{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.hero{background:linear-gradient(120deg,#eff6ff,#fff);border:1px solid #dbeafe;border-radius:20px;padding:24px;margin-bottom:18px}.hero h2{font-size:24px;line-height:1.2;margin:0 0 8px;letter-spacing:-.6px}.hero p{color:#52627a;margin:0;max-width:690px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #0f172a08}.stat{padding:16px}.stat .label{font-size:12px;color:var(--muted);font-weight:650}.stat .num{font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-1px}.stat.red .num{color:var(--red)}.stat.amber .num{color:var(--amber)}.stat.green .num{color:var(--green)}
+.panel{padding:20px;margin-bottom:16px}.panel h3{font-size:16px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.upload{margin-top:14px;border:2px dashed #bfcee3;background:#f8fbff;border-radius:14px;padding:22px;text-align:center}.upload strong{display:block;margin:7px 0 3px}.upload input{display:none}.btn{border:0;border-radius:10px;background:var(--blue);color:white;font-weight:700;padding:11px 16px;cursor:pointer;font-size:14px}.btn:hover{background:var(--blue2)}.btn.secondary{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.notice{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;color:#854d0e;padding:11px 13px;border-radius:11px;font-size:12px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink);font:inherit}.toolbar input{flex:1;min-width:180px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:620px;background:white}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.05em}tr:last-child td{border-bottom:0}.user{font-weight:700}.score{font-weight:800}.tag{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:750}.high{background:#fef2f2;color:#b91c1c}.medium{background:#fffbeb;color:#a16207}.low{background:#f0fdf4;color:#15803d}.empty{text-align:center;padding:28px;color:var(--muted)}.footer{text-align:center;color:#8a96a8;font-size:12px;padding:8px}
+@media(max-width:700px){.wrap{padding:17px 13px 40px}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:19px}.hero h2{font-size:21px}.top{align-items:flex-start}.pill{white-space:nowrap}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">I</div><div><h1>InstaBot Detector</h1><p>Follower quality checker</p></div></div>
+    <span class="pill">PRIVATE · ON-DEVICE</span>
+  </header>
+
+  <section class="hero">
+    <h2>Understand your followers.</h2>
+    <p>Import your Instagram follower export or a CSV to flag accounts with unusual profile signals. Your file is analysed in this browser and is not uploaded to a server.</p>
+  </section>
+
+  <section class="panel">
+    <h3>1. Import follower data</h3>
+    <div class="muted">Choose an Instagram followers JSON file (often named <b>followers_1.json</b>) or a CSV file.</div>
+    <div class="upload" id="drop">
+      <div style="font-size:28px">⇧</div>
+      <strong>Drop your file here</strong>
+      <div class="muted">or choose a file from your device</div>
+      <label class="btn" for="file" style="display:inline-block;margin-top:13px">Choose file</label>
+      <input id="file" type="file" accept=".json,.csv,application/json,text/csv">
+      <div id="filename" class="muted" style="margin-top:9px">No file selected</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="analyse" disabled>Analyse followers</button>
+      <button class="btn secondary" id="sample">Load sample data</button>
+      <button class="btn secondary" id="clear">Clear</button>
+    </div>
+    <div class="notice"><b>Important:</b> A risk score is only a screening signal, not proof an account is a bot. Instagram's standard follower export often contains usernames only, which limits what can be assessed.</div>
+  </section>
+
+  <section class="grid" aria-live="polite">
+    <div class="stat"><div class="label">TOTAL CHECKED</div><div class="num" id="total">—</div></div>
+    <div class="stat red"><div class="label">HIGH RISK</div><div class="num" id="high">—</div></div>
+    <div class="stat amber"><div class="label">REVIEW</div><div class="num" id="medium">—</div></div>
+    <div class="stat green"><div class="label">LOW SIGNALS</div><div class="num" id="low">—</div></div>
+  </section>
+
+  <section class="panel">
+    <h3>2. Account results</h3>
+    <div class="muted" id="resultNote">Your analysis will appear here.</div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search username…" aria-label="Search username">
+      <select id="filter" aria-label="Filter risk">
+        <option value="all">All risk levels</option><option value="high">High risk</option><option value="medium">Needs review</option><option value="low">Low signals</option>
+      </select>
+      <button class="btn secondary" id="export" disabled>Export CSV</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Username</th><th>Risk score</th><th>Assessment</th><th>Signals</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">No accounts to display yet.</td></tr></tbody></table></div>
+  </section>
+  <div class="footer">InstaBot Detector · Runs locally in your browser · Not affiliated with Instagram or Meta</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let rawText='', accounts=[];
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;$('filename').textContent=f.name;const r=new FileReader();r.onload=()=>{rawText=String(r.result||'');$('analyse').disabled=false;};r.onerror=()=>alert('Could not read this file.');r.readAsText(f);});
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').style.borderColor='#2563eb';});
+$('drop').addEventListener('dragleave',()=> $('drop').style.borderColor='#bfcee3');
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').style.borderColor='#bfcee3';const f=e.dataTransfer.files[0];if(!f)return;$('filename').textContent=f.name;const r=new FileReader();r.onload=()=>{rawText=String(r.result||'');$('analyse').disabled=false;};r.readAsText(f);});
+function fromJson(data){
+ let arr=Array.isArray(data)?data:(data.relationships_followers||data.followers||data.users||[]);
+ return arr.map(item=>{
+   let name=item?.string_list_data?.[0]?.value||item?.username||item?.user?.username||item?.title||'unknown';
+   return {username:String(name).replace(/^@/,''),followers:num(item.followers_count??item.followers),following:num(item.following_count??item.following),posts:num(item.media_count??item.posts),bio:item.biography??item.bio??null,hasMeta:item.followers_count!=null||item.following_count!=null||item.media_count!=null||item.biography!=null};
+ });
+}
+function num(v){if(v===null||v===undefined||v==='')return null;let n=Number(String(v).replace(/[,\s]/g,''));return Number.isFinite(n)?n:null;}
+function parseCSV(s){
+ const lines=s.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('CSV needs a header row and at least one account.');
+ function split(line){let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){cur+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;}
+ const h=split(lines[0]).map(x=>x.trim().toLowerCase().replace(/^"|"$/g,''));const idx=k=>h.indexOf(k);
+ const u=idx('username');if(u<0)throw Error('CSV must include a username column.');
+ return lines.slice(1).map(line=>{const c=split(line).map(x=>x.trim());return {username:(c[u]||'').replace(/^@/,''),followers:num(c[idx('followers')]),following:num(c[idx('following')]),posts:num(c[idx('posts')]),bio:idx('bio')>=0?(c[idx('bio')]||''):null,hasMeta:['followers','following','posts','bio'].some(k=>idx(k)>=0)};}).filter(a=>a.username);
+}
+function score(a){
+ let s=0,reasons=[];
+ if(a.followers!==null&&a.following!==null){
+   if(a.followers===0&&a.following>500){s+=25;reasons.push('No followers with many following');}
+   if(a.following>1000&&a.following>Math.max(1,a.followers)*8){s+=20;reasons.push('Very high following-to-follower ratio');}
+ }
+ if(a.posts===0){s+=15;reasons.push('No posts reported');}
+ if(a.bio!==null&&!String(a.bio).trim()){s+=10;reasons.push('Empty bio');}
+ if(!a.hasMeta){
+   const n=a.username.toLowerCase();
+   if(/\d{5,}/.test(n)){s+=8;reasons.push('Long digit sequence in username');}
+   if(n.length<3){s+=5;reasons.push('Unusually short username');}
+   if(/(.)\1{3,}/.test(n)){s+=8;reasons.push('Repeated-character pattern');}
+   reasons.push('Profile/activity details unavailable in export');
+ }
+ return {score:Math.min(100,s),reasons};
+}
+function analyse(data){accounts=data.map(a=>{const x=score(a);return {...a,...x};});render();}
+$('analyse').onclick=()=>{try{let d=rawText.trim();if(!d)throw Error('Choose a file first.');let list=d.startsWith('{')||d.startsWith('[')?fromJson(JSON.parse(d)):parseCSV(d);if(!list.length)throw Error('No follower records found. Check that you selected the followers file.');analyse(list);}catch(e){alert('Could not analyse this file: '+e.message);}};
+$('sample').onclick=()=>{analyse([
+ {username:'travel_daily_2026',followers:12,following:1800,posts:0,bio:'',hasMeta:true},
+ {username:'mira.creates',followers:840,following:510,posts:42,bio:'Design, travel & coffee',hasMeta:true},
+ {username:'xk',followers:null,following:null,posts:null,bio:null,hasMeta:false},
+ {username:'alexxxxxxx',followers:3,following:45,posts:1,bio:'',hasMeta:true},
+ {username:'photo.walks',followers:2200,following:640,posts:126,bio:'Street photography',hasMeta:true}
+]);$('filename').textContent='Sample data loaded';});
+$('clear').onclick=()=>{rawText='';accounts=[];$('file').value='';$('filename').textContent='No file selected';$('analyse').disabled=true;render();};
+$('search').oninput=render;$('filter').onchange=render;
+function tier(s){return s>=50?'high':s>=20?'medium':'low';}
+function render(){
+ const counts={high:0,medium:0,low:0};accounts.forEach(a=>counts[tier(a.score)]++);
+ $('total').textContent=accounts.length||'—';$('high').textContent=accounts.length?counts.high:'—';$('medium').textContent=accounts.length?counts.medium:'—';$('low').textContent=accounts.length?counts.low:'—';
+ $('resultNote').textContent=accounts.length?`${accounts.length} accounts analysed. Scores are heuristic estimates.`:'Your analysis will appear here.';
+ const q=$('search').value.toLowerCase(),f=$('filter').value;
+ const list=accounts.filter(a=>(!q||a.username.toLowerCase().includes(q))&&(f==='all'||tier(a.score)===f));
+ $('rows').innerHTML=list.length?list.map(a=>{let t=tier(a.score);return `<tr><td class="user">@${esc(a.username)}</td><td class="score">${a.score}/100</td><td><span class="tag ${t}">${t==='high'?'High risk':t==='medium'?'Needs review':'Low signals'}</span></td><td>${esc(a.reasons.join('; ')||'No obvious signals')}</td></tr>`;}).join(''):`<tr><td colspan="4" class="empty">${accounts.length?'No matching accounts.':'No accounts to display yet.'}</td></tr>`;
+ $('export').disabled=!accounts.length;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('export').onclick=()=>{const data=[['username','risk_score','assessment','signals'],...accounts.map(a=>[a.username,a.score,tier(a.score),a.reasons.join('; ')])];const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='instabot-analysis.csv';a.click();URL.revokeObjectURL(url);};
+render();
+</script>
+</body></html>
